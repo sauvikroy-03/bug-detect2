@@ -8,12 +8,12 @@ const MiniBar = ({ value, color }) => (
 
 const Sidebar = ({ activePage, setActivePage, modules, summary, scanHistory, loadFromHistory, repoUrl }) => {
   const navLinks = [
-    { key: 'analysis', icon: '🔍', label: 'Analysis' },
-    { key: 'reports', icon: '📋', label: 'Reports' },
-    { key: 'recommendations', icon: '💡', label: 'Recommendations' },
-    { key: 'trends', icon: '📈', label: 'Historical Trends' },
-    { key: 'graph', icon: '🕸️', label: 'Dependency Graph' },
-    { key: 'modules', icon: '📦', label: 'Module Table' },
+    
+    { key: 'reports',  label: 'Reports' },
+    { key: 'recommendations',  label: 'Recommendations' },
+    { key: 'trends', label: 'Historical Trends' },
+    { key: 'graph',  label: 'Dependency Graph' },
+    { key: 'modules', label: 'Module Table' },
   ];
 
   const top5 = modules.slice(0, 5);

@@ -6,7 +6,7 @@ const Navbar = ({ userName, initials, handleLogout, activePage, setActivePage, d
   const navItems = [
     { key: 'dashboard', label: 'Dashboard' },
     { key: 'projects', label: 'Projects' },
-    { key: 'analysis', label: 'Analysis' },
+   
     { key: 'reports', label: 'Reports' },
   ];
 
@@ -27,14 +27,7 @@ const Navbar = ({ userName, initials, handleLogout, activePage, setActivePage, d
             {item.label}
           </button>
         ))}
-        <a
-          className="nav-link"
-          href="http://localhost:8000/docs"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Docs ↗
-        </a>
+    
       </div>
 
       <div className="navbar-right">

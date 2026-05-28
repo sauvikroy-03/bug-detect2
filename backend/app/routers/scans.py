@@ -61,7 +61,7 @@ def start_scan(payload: ScanStartRequest, email: str = Depends(get_current_user_
     # XGBoost model predicts defect probability per module
     risks = predict_module_risks(features)
 
-    recommendations = run_langgraph_reasoning(risks, anti_patterns)
+    recommendations = run_langgraph_reasoning(risks, anti_patterns, features)
 
     # Inject code evidence into recommendations
     for rec in recommendations:

@@ -1,6 +1,6 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-
+import os
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     model_path: str = "models/risk_model.joblib"
     razorpay_key_id: str = "rzp_test_dummy"
     razorpay_key_secret: str = "dummy_secret"
+
+    github_token: str = os.getenv("github_token")  # Default value for testing
 
 
 settings = Settings()

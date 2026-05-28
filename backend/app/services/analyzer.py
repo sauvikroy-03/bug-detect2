@@ -1,21 +1,18 @@
 import ast
 from pathlib import Path
-
 import networkx as nx
-
 
 def parse_python_imports(file_path: Path) -> tuple[list[dict], bool]:
     """
     Parses a Python file to find imports.
-    Returns a list of dicts with the imported module, line number, and code snippet.
+    Returns a list of dicts with the full imported module path, line number, and code snippet.
     """
     content = file_path.read_text(encoding="utf-8", errors="ignore")
-    lines = content.splitlines()  # Split into array to grab exact lines by index
+    lines = content.splitlines()
     
     try:
         tree = ast.parse(content)
     except SyntaxError:
-        # Skip non-parseable files (e.g. Python2 code) without failing full scan.
         return [], False
         
     imports = []
@@ -23,9 +20,9 @@ def parse_python_imports(file_path: Path) -> tuple[list[dict], bool]:
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for name in node.names:
-                imported_module = name.name.split(".")[0]
+                # 🛠️ FIX: Keep the entire import path intact (e.g., "server.routes.general")
+                imported_module = name.name
                 line_num = getattr(node, 'lineno', 1)
-                # Arrays are 0-indexed, AST lineno is 1-indexed
                 code_snippet = lines[line_num - 1].strip() if line_num <= len(lines) else ""
                 
                 imports.append({
@@ -35,7 +32,8 @@ def parse_python_imports(file_path: Path) -> tuple[list[dict], bool]:
                 })
                 
         elif isinstance(node, ast.ImportFrom) and node.module:
-            imported_module = node.module.split(".")[0]
+            # 🛠️ FIX: Keep the entire base module path intact
+            imported_module = node.module
             line_num = getattr(node, 'lineno', 1)
             code_snippet = lines[line_num - 1].strip() if line_num <= len(lines) else ""
             
@@ -44,6 +42,16 @@ def parse_python_imports(file_path: Path) -> tuple[list[dict], bool]:
                 "line": line_num,
                 "code": code_snippet
             })
+            
+            # 💡 BONUS FIX: Handle individual imported objects/functions too
+            # Example: "from server.routes import bookTicket" -> handles 'bookTicket' as a submodule link
+            for name in node.names:
+                sub_module = f"{node.module}.{name.name}"
+                imports.append({
+                    "module": sub_module,
+                    "line": line_num,
+                    "code": code_snippet
+                })
             
     return imports, True
 
@@ -54,14 +62,15 @@ def build_dependency_graph(repo_path: Path) -> tuple[nx.DiGraph, dict[str, int]]
     parseable_files = 0
     skipped_files = 0
     
-    # 1. Register all valid Python modules as nodes
     for py_file in repo_path.rglob("*.py"):
         rel = py_file.relative_to(repo_path).as_posix().replace("/", ".")
         module_name = rel.removesuffix(".py")
+        # Handle __init__.py files being representing the package directory name itself
+        if module_name.endswith(".__init__"):
+            module_name = module_name.removesuffix(".__init__")
         modules[module_name] = py_file
         graph.add_node(module_name)
 
-    # 2. Build edges and attach code evidence
     for module, file_path in modules.items():
         imports_data, ok = parse_python_imports(file_path)
         if ok:
@@ -71,19 +80,21 @@ def build_dependency_graph(repo_path: Path) -> tuple[nx.DiGraph, dict[str, int]]
             
         for imp in imports_data:
             imported_name = imp["module"]
-            # Find matching local modules
-            matches = [m for m in modules if m.endswith(imported_name) or m == imported_name]
             
-            for target in matches:
+            # 🛠️ FIX: Smart resolution for relative/absolute module linking
+            matches = []
+            for m in modules:
+                if m == imported_name or imported_name.startswith(m + ".") or m.endswith("." + imported_name):
+                    matches.append(m)
+            
+            for target in set(matches): # use set to avoid duplicate edge matching entries
                 if target != module:
-                    # If edge already exists, append the new evidence (multiple imports in same file)
                     if graph.has_edge(module, target):
                         graph[module][target].setdefault('evidence', []).append({
                             "line": imp["line"],
                             "code": imp["code"]
                         })
                     else:
-                        # Create new edge with the code evidence attached!
                         graph.add_edge(module, target, evidence=[{
                             "line": imp["line"],
                             "code": imp["code"]

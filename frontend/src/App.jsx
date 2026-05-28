@@ -265,7 +265,8 @@ export default function App() {
             )}
 
             {activePage === 'graph' && (
-              <GraphPage modules={modules} summary={summary} scanId={scanId} />
+              /* 🔑 Added token prop wiring below so GraphPage can authorize requests safely */
+              <GraphPage modules={modules} summary={summary} scanId={scanId} token={token} />
             )}
 
             {activePage === 'modules' && (

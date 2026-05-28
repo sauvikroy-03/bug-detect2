@@ -54,12 +54,10 @@ const Footer = () => {
             <a href="mailto:hello@bugscan.ai" className="footer-link">hello@bugscan.ai</a>
           </div>
           <div className="footer-contact-item">
-            <span>📍</span>
-            <span>Available globally</span>
+        
           </div>
           <div className="footer-contact-item">
-            <span>🕐</span>
-            <span>24/7 AI-powered analysis</span>
+           
           </div>
         </div>
       </div>
